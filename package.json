@@ -1,0 +1,23 @@
+{
+  "name": "pr-media",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capture local screenshots and video clips for pull requests from a JSON shot list.",
+  "repository": "github:justinko/pr-media",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "pr-media": "lib/capture.mjs"
+  },
+  "files": ["lib"],
+  "scripts": {
+    "test": "node --test test/*_test.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@hotwired/turbo": "8.0.23"
+  }
+}
