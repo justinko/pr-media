@@ -37,6 +37,7 @@ test("normalizes paths, login actions, screenshot options, and clip defaults", (
   assert.deepEqual(list.shots[0], {
     name: shot.name,
     caption: "",
+    viewport: { width: 1600, height: 1000 },
     fullPage: false,
     element: null,
     steps: [{ type: "goto", value: "/assessments/1" }],
@@ -86,7 +87,7 @@ test("requires safe unique filenames across screenshots and clips", () => {
 test("reports invalid step shapes and empty captures", () => {
   assert.throws(() => parseShotList({ baseUrl }), /at least one entry/);
   assert.throws(() => parseShotList({ baseUrl, shots: [{ ...shot, steps: [] }] }), /at least one step/);
-  for (const step of [{ hover: "#x" }, { goto: "/", click: "#x" }]) {
+  for (const step of [{ unknown: "#x" }, { goto: "/", click: "#x" }]) {
     assert.throws(() => parseShotList({ baseUrl, shots: [{ ...shot, steps: [step] }] }), /exactly one of/);
   }
   for (const element of [5, ""]) {
@@ -110,5 +111,31 @@ test("accepts named cookies and rejects incomplete ones", () => {
   );
   for (const cookies of [{ name: "session" }, [{ name: "session" }], [{ name: "", value: "x" }], [{ name: "x", value: 1 }], [null]]) {
     assert.throws(() => parseShotList({ baseUrl, cookies, shots: [shot] }), /cookies/);
+  }
+});
+
+test("inherits a viewport, overrides it per entry and accepts custom sizes", () => {
+  const custom = { width: 800, height: 600 };
+  const list = parseShotList({
+    baseUrl, viewport: "mobile", shots: [
+      shot, { ...shot, name: "pad", viewport: "tablet" },
+      { ...shot, name: "custom", viewport: custom },
+    ], clips: [{ ...shot, name: "laptop", viewport: "laptop" }],
+  });
+  assert.deepEqual(list.shots.map(s => s.viewport), [
+    { width: 390, height: 844 }, { width: 768, height: 1024 }, custom,
+  ]);
+  assert.deepEqual(list.clips[0].viewport, { width: 1280, height: 800 });
+  for (const viewport of ["tiny", {}, { width: -1, height: 5 }, { width: 1.2, height: 3 }]) {
+    assert.throws(() => parseShotList({ baseUrl, shots: [{ ...shot, viewport }] }), /viewport/);
+  }
+});
+
+test("only a highlight can carry a single-line label", () => {
+  for (const step of [
+    { click: "#menu", label: "Menu" }, { highlight: "#menu", label: " " },
+    { highlight: "#menu", label: "Menu\nitem" }, { highlight: "#menu", label: false },
+  ]) {
+    assert.throws(() => parseShotList({ baseUrl, shots: [{ ...shot, steps: [step] }] }), /label/);
   }
 });

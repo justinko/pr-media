@@ -48,6 +48,10 @@ test("installs the packed CLI and reads shot lists from the consuming checkout",
         shots: [{ name: "project", steps }],
         clips: [{ name: "visit", pauseMs: 100, steps }],
       }));
+      const result = await exec("npm", ["run", "--silent", "pr-media", "--", "--validate", "demo.json"], {
+        cwd, env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: path.join(cwd, "no-browsers") },
+      });
+      assert.match(result.stdout, /Valid shot list/);
       const { stdout } = await run("demo.json");
       for (const name of ["project.png", "visit.webm"]) {
         const file = `tmp/pr_media/feature-demo/${name}`;
